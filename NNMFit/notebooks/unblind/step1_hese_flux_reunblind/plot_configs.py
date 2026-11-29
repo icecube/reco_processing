@@ -49,9 +49,10 @@ _DC_SPEC = {
         "reco_energy": np.geomspace(10**4.778, 10**7.1, 14),
         "bdt_product": np.linspace(0.122222211111, 1, 11),
     },
+    # double cascades: small components visible down to 1e-4
     "dim_info": {
-        "reco_energy": {"log_x": True,  "log_y": True, "x_label": r"$E_{\mathrm{reco}}$ [GeV]", "sum_axes": 1, "flip": False, "ylim": (1e-2, 1e2)},
-        "bdt_product": {"log_x": False, "log_y": True, "x_label": "BDT product",                "sum_axes": 0, "flip": False, "ylim": (1e-2, 1e2)},
+        "reco_energy": {"log_x": True,  "log_y": True, "x_label": r"$E_{\mathrm{reco}}$ [GeV]", "sum_axes": 1, "flip": False, "ylim": (1e-4, 1e2)},
+        "bdt_product": {"log_x": False, "log_y": True, "x_label": "BDT product",                "sum_axes": 0, "flip": False, "ylim": (1e-4, 1e2)},
     },
     "plot_components": True,
 }
