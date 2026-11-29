@@ -18,7 +18,8 @@ Flavor triangle:
   combine_scans       : merge several flavor scans, lowest TS per scan point
   flavor_fractions    : flavor composition at Earth from astro_nue_ratio / astro_nutau_ratio
 LaTeX tables:
-  PARAMETERS, PARAM_LABELS, GROUP_LABELS, fmt_entry, latex_comparison_table
+  PARAMETERS, PARAM_LABELS, GROUP_LABELS, fmt_entry, latex_comparison_table,
+  read_priors (Gaussian priors from a Fit_Configuration.yaml), latex_bestfit_prior_table
 """
 import sys
 
@@ -378,6 +379,68 @@ def latex_comparison_table(columns, caption, label, parameters=PARAMETERS, n_dec
             lines.append(r"    \hline")
         entries = [fmt_entry(results.get(p), n_decimals) for results in columns.values()]
         lines.append(f"    {PARAM_LABELS.get(p, p)} & " + " & ".join(entries) + r" \\")
+    lines += [
+        r"    \hline\hline",
+        r"  \end{tabular}",
+        r"\end{table}",
+    ]
+    return "\n".join(lines)
+
+
+def read_priors(fit_config_path):
+    """{parameter: (mu, sigma)} of all Gaussian priors in a Fit_Configuration.yaml: `parameters` dicts with
+    prior/prior_width per entry, and SnowStormGradient blocks with comma-separated parameters/prior/prior_width."""
+    import yaml
+    with open(fit_config_path) as f:
+        config = yaml.safe_load(f)
+    priors = {}
+
+    def walk(node):
+        if isinstance(node, dict):
+            params = node.get("parameters")
+            if isinstance(params, dict):
+                for name, settings in params.items():
+                    if isinstance(settings, dict) and "prior" in settings and "prior_width" in settings:
+                        priors[name] = (float(settings["prior"]), float(settings["prior_width"]))
+            elif isinstance(params, str) and "prior" in node and "prior_width" in node:
+                names = [p.strip() for p in params.split(",")]
+                mus = [float(v) for v in str(node["prior"]).split(",")]
+                sigmas = [float(v) for v in str(node["prior_width"]).split(",")]
+                priors.update({n: (mu, sigma) for n, mu, sigma in zip(names, mus, sigmas)})
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(config)
+    return priors
+
+
+def fmt_prior(prior):
+    """(mu, sigma) -> Gauss$(mu, sigma)$; None (no prior) -> empty"""
+    return "" if prior is None else f"Gauss$({prior[0]:.3g}, {prior[1]:.3g})$"
+
+
+def latex_bestfit_prior_table(results, priors, caption, label, parameters=PARAMETERS, n_decimals=3):
+    """LaTeX table: parameter | best fit with 1 sigma errors ($bf^{+hi}_{-lo}$) | Gaussian prior (empty without prior).
+    results = {parameter: (bf, err_lo, err_hi)}, priors = {parameter: (mu, sigma)} (see read_priors)."""
+    lines = [
+        r"\begin{table}[h]",
+        r"  \centering",
+        f"  \\caption{{{caption}}}",
+        f"  \\label{{{label}}}",
+        r"  \begin{tabular}{l r l}",
+        r"    \hline\hline",
+        r"    Parameter & Best fit & Prior \\",
+        r"    \hline",
+    ]
+    for p in parameters:
+        if p in GROUP_LABELS:
+            lines.append(r"    \hline")
+            lines.append(f"    \\multicolumn{{3}}{{l}}{{\\textbf{{{GROUP_LABELS[p]}}}}} \\\\")
+            lines.append(r"    \hline")
+        lines.append(f"    {PARAM_LABELS.get(p, p)} & {fmt_entry(results.get(p), n_decimals)} & {fmt_prior(priors.get(p))} \\\\")
     lines += [
         r"    \hline\hline",
         r"  \end{tabular}",
