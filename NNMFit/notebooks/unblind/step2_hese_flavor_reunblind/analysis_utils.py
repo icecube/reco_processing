@@ -12,7 +12,8 @@ Import with
   combine_2d_scans    : merge several 2D scans on a grid, lowest dllh per point
   load_hese75_2d      : HESE-7.5 (gamma, phi0) scan
 Previous results:
-  PREVIOUS_RESULTS    : HESE-7.5, HESE-7.5 flavor, HESE-12 flavor best fits
+  PREVIOUS_RESULTS    : HESE-7.5, HESE-7.5 flavor, HESE-12 flavor best fits (single source for all tables)
+  PREVIOUS_ONLY_PARAMETERS : parameters only fitted in a previous analysis (extra table rows)
 Flavor triangle:
   load_triangle_scan  : ScanHandler + contour points of one flavor scan
   combine_scans       : merge several flavor scans, lowest TS per scan point
@@ -190,6 +191,8 @@ HESE75_FLAVOR_RESULTS = {
     "conv_norm":         (0.97, 0.36, 0.36),
     "prompt_norm":       (0.0,  0.0,  6.1),
     "combined_muongun_norm": (1.16, 0.45, 0.46),
+    "delta_gamma":       (-0.05, 0.13, 0.05),
+    "dom_eff":           (0.95,  0.07, 0.10),
 }
 
 # HESE-12 flavor
@@ -212,6 +215,8 @@ HESE12_RESULTS = {
     "ice_abs":      (0.99,    0.04,   0.04),
     "ice_holep0":   (-0.27,   0.38,   0.28),
     "ice_holep1":   (-0.08,   0.05,   0.04),
+    # only fitted in HESE-12
+    "ice_anisotropy_scaling": (0.99, 0.63, 0.54),
 }
 
 PREVIOUS_RESULTS = {
@@ -219,6 +224,9 @@ PREVIOUS_RESULTS = {
     "HESE-7.5 flavor": HESE75_FLAVOR_RESULTS,
     "HESE-12 flavor":  HESE12_RESULTS,
 }
+
+# parameters of previous analyses that are not in our fit: extra rows at the end of the comparison tables
+PREVIOUS_ONLY_PARAMETERS = ["ice_anisotropy_scaling"]
 
 
 # ---------------------------------------------------------------------------
@@ -330,6 +338,7 @@ PARAM_LABELS = {
     "ice_crystal":   r"Ice crystal",
     "ice_holep0":    r"Ice hole $p_0$",
     "ice_holep1":    r"Ice hole $p_1$",
+    "ice_anisotropy_scaling": r"Ice anisotropy",
     "f_e":           r"$f_{\nu_e}$",
     "f_mu":          r"$f_{\nu_\mu}$",
     "f_tau":         r"$f_{\nu_\tau}$",
@@ -359,8 +368,12 @@ def fmt_entry(entry, n_decimals=3):
     return f"${bf:.{n_decimals}f}^{{{hi_str}}}_{{{lo_str}}}$"
 
 
-def latex_comparison_table(columns, caption, label, parameters=PARAMETERS, n_decimals=3):
-    """LaTeX table with one column per entry of `columns` = {column name: {parameter: (bf, err_lo, err_hi)}}."""
+def latex_comparison_table(columns, caption, label, parameters=PARAMETERS, n_decimals=3,
+                           extra_parameters=PREVIOUS_ONLY_PARAMETERS):
+    """LaTeX table with one column per entry of `columns` = {column name: {parameter: (bf, err_lo, err_hi)}}.
+    `extra_parameters` are appended after `parameters` if at least one column has them."""
+    parameters = list(parameters) + [p for p in extra_parameters
+                                     if p not in parameters and any(p in results for results in columns.values())]
     n_cols = len(columns) + 1
     lines = [
         r"\begin{table}[h]",
