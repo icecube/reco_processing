@@ -65,7 +65,8 @@ _CHAN_SPECS = [
 # best fit with the PassingHESE passing fractions, with the detector priors applied (fixed `prior` key)
 # (previous fit without detector priors: nbestfit50_all_param_2sigma_1D_10steps_PassingHESE)
 # fixed priors and the new muon template (1 sigma template_fluctuation); previous: "nbestfit50_all_param_2sigma_1D_10steps_PassingHESE_fixedprior"
-_SCAN = "nbestfit50_all_param_2sigma_1D_10steps_PassingHESE_fixedprior_newmuon"
+# SnowStorm gradients of the PassingHESE simulation; previous: "nbestfit50_all_param_2sigma_1D_10steps_PassingHESE_fixedprior_newmuon"
+_SCAN = "nbestfit50_all_param_2sigma_1D_10steps_PassingHESE_fixedprior_newmuon_fixedgrad"
 
 # (graph name, plot_flavor); plots have no title, the graph name is in the folder and file name
 #   - graph with the astro parametrization of the fit: component plots
@@ -73,6 +74,8 @@ _SCAN = "nbestfit50_all_param_2sigma_1D_10steps_PassingHESE_fixedprior_newmuon"
 _SEPARATE_SCANS = [
     (_SCAN,              False),
     (f"{_SCAN}_3flavor", True),
+    # Snowstorm gradients with bincount_transformation = log10 (no refit), component plots
+    (f"{_SCAN}_log10grad", False),
 ]
 
 # graphs with one detector systematic at a time scanned over its fit range (5 steps + its best fit),
@@ -153,7 +156,10 @@ GROUP_SEPARATE_FLAVOR_NOSYST = _group(f"{_SCAN}_3flavor", "_flavor_nosyst")
 GROUP_DETSYST = [k for p, values in _DETSYST_VALUES.items() for v in values
                  for suffix in ("", "_nosyst", "_flavor", "_flavor_nosyst")
                  for k in _group(f"{_SCAN}_detsyst_{p}_{v:.4g}", suffix)]
-# variant graphs (detector systematic scans) are only built with MAKE_VARIANT_GRAPHS = True in
+# component plots, Snowstorm gradients with bincount_transformation = log10 (the nosyst plots are identical
+# to GROUP_SEPARATE_NOSYST, only the gradients differ)
+GROUP_LOG10_GRADIENTS = _group(f"{_SCAN}_log10grad", "")
+# variant graphs (detector systematic scans, log10 gradients) are only built with MAKE_VARIANT_GRAPHS = True in
 # reco_space_graphs.ipynb, so they are not part of GROUP_ALL
-GROUP_VARIANTS = GROUP_DETSYST
+GROUP_VARIANTS = GROUP_DETSYST + GROUP_LOG10_GRADIENTS
 GROUP_ALL = GROUP_SEPARATE_PLOTTING + GROUP_SEPARATE_FLAVOR + GROUP_SEPARATE_NOSYST + GROUP_SEPARATE_FLAVOR_NOSYST
