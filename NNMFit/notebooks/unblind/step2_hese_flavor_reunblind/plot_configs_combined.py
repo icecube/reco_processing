@@ -34,8 +34,8 @@ BINNING_SPECS = {
             "bdt_scores2": np.linspace(0, 1, 11),
         },
         "dim_info": {
-            "bdt_scores1": {"log_x": False, "log_y": True, "x_label": "BDT1 score", "sum_axes": 1, "flip": False, "ylim": (1e-2, 1e2)},
-            "bdt_scores2": {"log_x": False, "log_y": True, "x_label": "BDT2 score", "sum_axes": 0, "flip": False, "ylim": (1e-2, 1e2)},
+            "bdt_scores1": {"log_x": False, "log_y": True, "x_label": "BDT1 score", "sum_axes": 1, "flip": False, "ylim": (1e-2, 5e2)},
+            "bdt_scores2": {"log_x": False, "log_y": True, "x_label": "BDT2 score", "sum_axes": 0, "flip": False, "ylim": (1e-2, 5e2)},
         },
     },
 }
@@ -51,6 +51,7 @@ _DETSYST_FILE = ("/data/user/tvaneede/GlobalFit/reco_processing/NNMFit/configs/f
 with open(_DETSYST_FILE) as _f:
     _detsyst = json.load(_f)
 DETSYST_POINTS = {p: [values[0], _detsyst["nominal"][p], values[-1]] for p, values in _detsyst["values"].items()}
+DETSYST_BESTFIT = _detsyst["bestfit"]
 
 
 def graph_name(kind, binning, param=None, value=None):
