@@ -54,8 +54,13 @@ DETSYST_POINTS = {p: [values[0], _detsyst["nominal"][p], values[-1]] for p, valu
 DETSYST_BESTFIT = _detsyst["bestfit"]
 
 
+# best fit with only the flavor composition changed (1:1:1 and pure flavors, total_astro_norm of the best fit)
+FLAVOR_SCENARIO_KEYS = ["111", "100", "010", "001"]
+
+
 def graph_name(kind, binning, param=None, value=None):
-    """Graph name of reco_space_graphs_combined.ipynb; kind: bestfit, 3flavor, asimov or detsyst"""
+    """Graph name of reco_space_graphs_combined.ipynb; kind: bestfit, 3flavor, asimov, detsyst or flavor
+    (param: the composition key of FLAVOR_SCENARIO_KEYS)"""
     if kind == "bestfit":
         return f"{_SCAN}_combined_{binning}"
     if kind == "3flavor":
@@ -64,10 +69,12 @@ def graph_name(kind, binning, param=None, value=None):
         return f"{_ASIMOV}_combined_{binning}"
     if kind == "detsyst":
         return f"{_SCAN}_combined_{binning}_detsyst_{param}_{value:.4g}"
+    if kind == "flavor":
+        return f"{_SCAN}_combined_{binning}_flavor{param}"
     raise ValueError(kind)
 
 
-# (graph name, binning, plot_flavor); the 3-flavor graphs (3flavor, asimov, detsyst) make both the component and
+# (graph name, binning, plot_flavor); the 3-flavor graphs (3flavor, asimov, detsyst, flavor) make both the component and
 # the flavor plots
 _SCANS = []
 for _binning in BINNING_SPECS:
@@ -76,6 +83,7 @@ for _binning in BINNING_SPECS:
     _SCANS += [(graph_name("asimov", _binning), _binning, f) for f in (False, True)]
     _SCANS += [(graph_name("detsyst", _binning, p, v), _binning, f)
                for p, values in DETSYST_POINTS.items() for v in values for f in (False, True)]
+    _SCANS += [(graph_name("flavor", _binning, k), _binning, f) for k in FLAVOR_SCENARIO_KEYS for f in (False, True)]
 
 PLOTS = []
 for _scan_name, _binning, _plot_flavor in _SCANS:
@@ -124,4 +132,7 @@ GROUP_COMBINED_ASIMOV = [k for suffix in ("", "_nosyst", "_flavor", "_flavor_nos
 # one detector systematic at a time (the nosyst plots are the same for every value: the detector systematics only
 # enter the Snowstorm shift)
 GROUP_COMBINED_DETSYST = [k for suffix in ("", "_flavor") for k in _group(_detsyst, suffix)]
+# best fit with only the flavor composition changed: component and flavor plots
+GROUP_COMBINED_FLAVOR = [k for suffix in ("", "_flavor")
+                         for k in _group([graph_name("flavor", b, k) for b in BINNING_SPECS for k in FLAVOR_SCENARIO_KEYS], suffix)]
 GROUP_ALL = GROUP_COMBINED + GROUP_COMBINED_ASIMOV

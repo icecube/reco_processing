@@ -305,6 +305,27 @@ def flavor_fractions(params):
     return {"f_e": params["astro_nue_ratio"] / norm, "f_mu": 1 / norm, "f_tau": params["astro_nutau_ratio"] / norm}
 
 
+# flavor compositions at Earth (f_e, f_mu, f_tau) for graphs at the best fit with only the composition changed
+# (reco_space_graphs[_combined].ipynb); key -> composition, labels always e:mu:tau
+FLAVOR_SCENARIOS = {"111": (1 / 3, 1 / 3, 1 / 3), "100": (1.0, 0.0, 0.0), "010": (0.0, 1.0, 0.0), "001": (0.0, 0.0, 1.0)}
+FLAVOR_SCENARIO_LABELS = {"111": "1:1:1", "100": "1:0:0", "010": "0:1:0", "001": "0:0:1"}
+
+
+def flavor_angles(f_e, f_mu, f_tau):
+    """3-flavor angles (a, b) of a composition: a = (1 - f_tau)^2, b = cos(2 psi) = 2 f_e / (1 - f_tau) - 1
+    (as run_post_fit_scripts.ipynb; b is arbitrary for f_tau = 1, set to 0)"""
+    norm = f_e + f_mu + f_tau
+    f_e, f_tau = f_e / norm, f_tau / norm
+    s = 1 - f_tau
+    return s**2, (2 * f_e / s - 1 if s > 0 else 0.0)
+
+
+def flavor_fractions_ab(a, b):
+    """(f_e, f_mu, f_tau) of the 3-flavor angles, inverse of flavor_angles"""
+    s = a**0.5
+    return s * (1 + b) / 2, s * (1 - b) / 2, 1 - s
+
+
 # ---------------------------------------------------------------------------
 # LaTeX tables
 # ---------------------------------------------------------------------------

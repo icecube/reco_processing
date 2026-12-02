@@ -93,6 +93,13 @@ _SEPARATE_SCANS += [
     for p, values in _DETSYST_VALUES.items() for v in values for plot_flavor in (False, True)
 ]
 
+# best fit with only the flavor composition changed (1:1:1 and pure flavors, total_astro_norm of the best fit),
+# 3-flavor parametrization: component plots and flavor plots from the same graph
+FLAVOR_SCENARIO_KEYS = ["111", "100", "010", "001"]
+# public names for the overlay cells of reco_space_bdt_plots.ipynb
+SCAN, CHAN_SPECS = _SCAN, _CHAN_SPECS
+_SEPARATE_SCANS += [(f"{_SCAN}_flavor{key}", plot_flavor) for key in FLAVOR_SCENARIO_KEYS for plot_flavor in (False, True)]
+
 def _lower_ylim(dim_info, decades=2):
     """Copy of dim_info with the lower y limit of every dimension lowered by `decades` decades."""
     return {dim: {**info, "ylim": (info["ylim"][0] / 10**decades, info["ylim"][1])} if "ylim" in info else info
@@ -162,4 +169,7 @@ GROUP_LOG10_GRADIENTS = _group(f"{_SCAN}_log10grad", "")
 # variant graphs (detector systematic scans, log10 gradients) are only built with MAKE_VARIANT_GRAPHS = True in
 # reco_space_graphs.ipynb, so they are not part of GROUP_ALL
 GROUP_VARIANTS = GROUP_DETSYST + GROUP_LOG10_GRADIENTS
+# best fit with only the flavor composition changed: component and flavor plots
+GROUP_FLAVOR_SCENARIOS = [k for key in FLAVOR_SCENARIO_KEYS for suffix in ("", "_flavor")
+                          for k in _group(f"{_SCAN}_flavor{key}", suffix)]
 GROUP_ALL = GROUP_SEPARATE_PLOTTING + GROUP_SEPARATE_FLAVOR + GROUP_SEPARATE_NOSYST + GROUP_SEPARATE_FLAVOR_NOSYST
